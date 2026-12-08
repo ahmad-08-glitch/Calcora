@@ -1,0 +1,9 @@
+{
+  "name": "AHMAD Calculator",
+  "short_name": "Calculator",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101311",
+  "theme_color": "#0f766e",
+  "icons": []
+}
