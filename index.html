@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
 <title>Calculator</title>
 <style>
 :root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2127;--muted:#6b7280;--key:#e9e6df;--fn:#dfe9e7;--op:#cfe5e1;--eq:#0f766e;--eqink:#fff;--line:#dcd8cf;
@@ -210,7 +213,6 @@ mk("pad",[["AC","AC","fn"],["⌫","DEL","fn"],["%","%","fn"],["÷","÷","op"],
 ["1","1"],["2","2"],["3","3"],["+","+","op"],["±","NEG","fn"],["0","0"],[".","."],["=","=","eq"]]);
 
 /* ---- scientific keys, laid out like a Casio fx-991ES ---- */
-/* [label, action, shift label, shift action, style] */
 var CF=[
 ["SHIFT","SHIFT","","","sh"],["DEG","ANG","","","fx"],["e","e","","","fx"],["mod"," mod ","log₂","lb(","fx"],["x⁻¹","RECIP","x!","!","fx"],["Rand","RAND","","","fx"],
 ["|x|","abs(","⌊x⌋","floor(","fx"],["√","√(","∛","∛(","fx"],["x²","^2","x³","^3","fx"],["xʸ","^","ʸ√x","^(1/","fx"],["log","log(","10ˣ","10^(","fx"],["ln","ln(","eˣ","e^(","fx"],
@@ -271,7 +273,14 @@ document.addEventListener("keydown",function(e){
   else if(k==="Backspace")press("DEL");else if(k==="Escape")press("AC");
 });
 
+/* offline service worker (for http/https hosting) */
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.protocol==="http:")){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+
 load();render();
 </script>
 </body>
-    </html>
+</html>
