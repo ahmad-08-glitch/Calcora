@@ -22,10 +22,29 @@ jobs:
           cp index.html www/index.html
           npx cap init "Calcora" com.ahmad.calcora --web-dir www
           npx cap add android
-          mkdir assets
-          cp icon-calcora.png assets/icon-only.png
-          npx @capacitor/assets@3 generate --android --iconBackgroundColor "#6b4cff" --iconBackgroundColorDark "#6b4cff"
           npx cap sync android
+      - name: Set app icon
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          src = Image.open("icon-calcora.png").convert("RGB")
+          bg = src.getpixel((5, 5))
+          res = "android/app/src/main/res"
+          legacy = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          fore = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
+          for d in legacy:
+              p = res + "/mipmap-" + d
+              os.makedirs(p, exist_ok=True)
+              for n in ("ic_launcher.png", "ic_launcher_round.png"):
+                  src.resize((legacy[d], legacy[d]), Image.LANCZOS).save(p + "/" + n)
+              src.resize((fore[d], fore[d]), Image.LANCZOS).save(p + "/ic_launcher_foreground.png")
+          col = "#%02x%02x%02x" % bg
+          xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">' + col + '</color>\n</resources>\n'
+          open(res + "/values/ic_launcher_background.xml", "w").write(xml)
+          print("icon set, background", col)
+          PY
       - name: Build APK
         run: |
           cd android
@@ -33,5 +52,5 @@ jobs:
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: calcora-apk
+          name: calcora-apk-${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
