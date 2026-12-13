@@ -22,6 +22,9 @@ jobs:
           cp index.html www/index.html
           npx cap init "Calcora" com.ahmad.calcora --web-dir www
           npx cap add android
+          mkdir assets
+          cp icon-calcora.png assets/icon-only.png
+          npx @capacitor/assets@3 generate --android --iconBackgroundColor "#6b4cff" --iconBackgroundColorDark "#6b4cff"
           npx cap sync android
       - name: Build APK
         run: |
